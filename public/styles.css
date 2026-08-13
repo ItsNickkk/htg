@@ -1,0 +1,199 @@
+:root {
+  --bg: #f5f6f8;
+  --panel: #ffffff;
+  --border: #d9dce1;
+  --text: #1c1f23;
+  --muted: #6b7280;
+  --ok: #157347;
+  --ok-bg: #e7f5ec;
+  --warn: #b02a37;
+  --warn-bg: #fdeaec;
+  --pending: #8a6d1f;
+  --pending-bg: #fdf6e3;
+  --accent: #2c5fb3;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+h1 { font-size: 20px; margin: 0 0 4px; }
+h2 { font-size: 15px; margin: 0; }
+h3 { font-size: 14px; margin: 0 0 4px; }
+
+.page-head { margin-bottom: 16px; }
+.page-head p { margin: 0; color: var(--muted); }
+
+code {
+  background: #eceef1;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.muted { color: var(--muted); font-size: 12px; }
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 14px;
+  margin-bottom: 16px;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+/* Row 1: server state, full width. Row 2: two equal client columns. */
+.clients {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 860px) {
+  .clients { grid-template-columns: 1fr; }
+}
+
+table { width: 100%; border-collapse: collapse; }
+
+th, td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+th { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+.task-table td.desc { color: var(--muted); }
+.task-table tr.deleted td { text-decoration: line-through; opacity: .55; }
+.task-table .version { font-variant-numeric: tabular-nums; font-weight: 600; }
+.task-table tr.bumped { background: var(--ok-bg); transition: background .6s; }
+
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.meta-row { justify-content: space-between; margin-top: 4px; }
+
+button {
+  font: inherit;
+  padding: 5px 11px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+button:disabled { opacity: .5; cursor: not-allowed; }
+
+.sync { background: var(--accent); color: #fff; border-color: var(--accent); }
+.sync:hover:not(:disabled) { color: #fff; opacity: .9; }
+
+.link-btn {
+  border: none;
+  background: none;
+  color: var(--accent);
+  text-decoration: underline;
+  padding: 0;
+  font-size: 12px;
+}
+
+input[type="text"], textarea, select {
+  font: inherit;
+  width: 100%;
+  padding: 5px 7px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: #fff;
+}
+
+textarea { resize: vertical; }
+
+.editor label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.editor label input, .editor label textarea { margin-top: 3px; color: var(--text); }
+
+.offline-toggle {
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+/* A pane that is offline is visibly "cut off" from the server. */
+.client-panel.is-offline { background: #fafafa; border-style: dashed; }
+.client-panel.is-offline .panel-head h2::after {
+  content: " — no signal";
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.status {
+  margin: 10px 0 0;
+  padding: 7px 9px;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.status.ok      { background: var(--ok-bg);      color: var(--ok); }
+.status.error   { background: var(--warn-bg);    color: var(--warn); }
+.status.pending { background: var(--pending-bg); color: var(--pending); }
+
+.conflict {
+  margin-top: 12px;
+  border: 1px solid var(--warn);
+  border-radius: 5px;
+  padding: 10px;
+  background: var(--warn-bg);
+}
+
+.conflict h3 { color: var(--warn); }
+
+.diff { margin: 8px 0; background: #fff; border-radius: 4px; }
+.diff th, .diff td { font-size: 12px; }
+.diff td.field { font-weight: 600; white-space: nowrap; }
+.diff tr.conflicting td { background: #fff4f5; }
+.diff tr.conflicting td.field::after { content: " ⚠"; color: var(--warn); }
+.diff td.empty { color: var(--muted); font-style: italic; }
+
+.conflict-actions { margin-top: 8px; flex-wrap: wrap; }
+
+.merge {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.merge-field { margin-bottom: 10px; }
+.merge-field .field-name { font-weight: 600; font-size: 12px; }
+.merge-field .choices { display: flex; gap: 12px; margin: 4px 0; }
+.merge-field .choices label {
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
