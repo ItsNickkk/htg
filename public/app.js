@@ -1,7 +1,8 @@
 'use strict';
 
 
-const FIELDS = ['title', 'description'];
+const FIELDS = ['title', 'description', 'priority'];
+const PRIORITIES = ['low', 'medium', 'high'];
 
 const api = {
   async list() {
@@ -59,6 +60,7 @@ async function refreshServer() {
       <td>${esc(t.id)}</td>
       <td>${esc(t.title)}</td>
       <td class="desc">${esc(t.description)}</td>
+      <td>${esc(t.priority)}</td>
       <td class="version">v${t.version}</td>
       <td>${esc(t.updatedBy)}</td>
       <td>${fmtTime(t.updatedAt)}</td>`;
@@ -99,6 +101,7 @@ function ClientPane(slot) {
     editor: $('.editor'),
     title: $('.title'),
     description: $('.description'),
+    priority: $('.priority'),
     localMeta: $('.local-meta'),
     sync: $('.sync'),
     status: $('.status'),
@@ -144,6 +147,7 @@ function ClientPane(slot) {
     if (state.base) {
       els.title.value = state.draft.title;
       els.description.value = state.draft.description;
+      els.priority.value = state.draft.priority;
 
       const bits = [`base v${state.base.version}`];
       if (state.pending) bits.push('1 change queued');
@@ -165,8 +169,13 @@ function ClientPane(slot) {
     try {
       const task = await api.get(id);
       state.taskId = id;
-      state.base = { title: task.title, description: task.description, version: task.version };
-      state.draft = { title: task.title, description: task.description };
+      state.base = {
+        title: task.title,
+        description: task.description,
+        priority: task.priority,
+        version: task.version,
+      };
+      state.draft = { title: task.title, description: task.description, priority: task.priority };
       state.pending = false;
       state.conflict = null;
       setStatus(`Pulled ${id} at v${task.version}.`, 'ok');
@@ -185,8 +194,13 @@ function ClientPane(slot) {
     });
 
     if (status === 200) {
-      state.base = { title: body.title, description: body.description, version: body.version };
-      state.draft = { title: body.title, description: body.description };
+      state.base = {
+        title: body.title,
+        description: body.description,
+        priority: body.priority,
+        version: body.version,
+      };
+      state.draft = { title: body.title, description: body.description, priority: body.priority };
       state.pending = false;
       state.conflict = null;
       setStatus(`✓ Synced — server is now v${body.version}.`, 'ok');
@@ -209,20 +223,32 @@ function ClientPane(slot) {
       render();
       return;
     }
-    await push({ title: state.draft.title, description: state.draft.description }, state.base.version);
+    await push(
+      { title: state.draft.title, description: state.draft.description, priority: state.draft.priority },
+      state.base.version
+    );
   }
 
   async function keepMine() {
     await push(
-      { title: state.conflict.yours.title, description: state.conflict.yours.description },
+      {
+        title: state.conflict.yours.title,
+        description: state.conflict.yours.description,
+        priority: state.conflict.yours.priority,
+      },
       state.conflict.theirs.version
     );
   }
 
   function keepTheirs() {
     const theirs = state.conflict.theirs;
-    state.base = { title: theirs.title, description: theirs.description, version: theirs.version };
-    state.draft = { title: theirs.title, description: theirs.description };
+    state.base = {
+      title: theirs.title,
+      description: theirs.description,
+      priority: theirs.priority,
+      version: theirs.version,
+    };
+    state.draft = { title: theirs.title, description: theirs.description, priority: theirs.priority };
     state.pending = false;
     state.conflict = null;
     setStatus(`Discarded local changes — now on the server's v${theirs.version}.`, 'ok');
@@ -266,7 +292,9 @@ function ClientPane(slot) {
           <label><input type="radio" name="${clientId}-${f}" value="mine"> mine</label>
           <label><input type="radio" name="${clientId}-${f}" value="theirs"> theirs</label>
         </div>
-        <input type="text" data-value="${f}">`;
+        ${f === 'priority'
+          ? `<select data-value="${f}">${PRIORITIES.map((p) => `<option value="${p}">${p}</option>`).join('')}</select>`
+          : `<input type="text" data-value="${f}">`}`;
       els.mergeFields.appendChild(wrap);
 
       const input = wrap.querySelector(`[data-value="${f}"]`);
