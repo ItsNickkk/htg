@@ -24,7 +24,7 @@
     <table class="task-table">
       <thead>
         <tr>
-          <th>ID</th><th>Title</th><th>Description</th>
+          <th>ID</th><th>Title</th><th>Description</th><th>Priority</th>
           <th>Version</th><th>Updated by</th><th>Updated at</th>
         </tr>
       </thead>
@@ -57,6 +57,13 @@
         </label>
         <label>Description
           <textarea class="description" rows="3"></textarea>
+        </label>
+        <label>Priority
+          <select class="priority">
+            <option value="low">low</option>
+            <option value="medium">medium</option>
+            <option value="high">high</option>
+          </select>
         </label>
 
         <div class="row meta-row">

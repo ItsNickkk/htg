@@ -18,22 +18,25 @@ app.use(express.static(path.join(__dirname, 'public')));
 /** @type {Map<string, object>} */
 let tasks = new Map();
 
-const WRITABLE_FIELDS = ['title', 'description'];
+const WRITABLE_FIELDS = ['title', 'description', 'priority'];
+const PRIORITIES = ['low', 'medium', 'high'];
 
 function snapshot(task) {
   return {
     title: task.title,
     description: task.description,
+    priority: task.priority,
     deletedAt: task.deletedAt,
   };
 }
 
-function createTask(id, title, description) {
+function createTask(id, title, description, priority) {
   const now = new Date().toISOString();
   const task = {
     id,
     title,
     description,
+    priority,
     version: 1,
     createdAt: now,
     updatedAt: now,
@@ -48,11 +51,11 @@ function createTask(id, title, description) {
 function seed() {
   tasks = new Map();
   for (const t of [
-    ['t1', 'Replace pump seal', 'Warehouse 3, bay 12. Bring the 40mm kit.'],
-    ['t2', 'Quarterly inventory count', 'Aisles A through D. Photograph any discrepancies.'],
-    ['t3', 'Client site walkthrough', 'Meet the site foreman at the north gate at 09:00.'],
+    ['t1', 'Replace pump seal', 'Warehouse 3, bay 12. Bring the 40mm kit.', 'high'],
+    ['t2', 'Quarterly inventory count', 'Aisles A through D. Photograph any discrepancies.', 'medium'],
+    ['t3', 'Client site walkthrough', 'Meet the site foreman at the north gate at 09:00.', 'low'],
   ]) {
-    tasks.set(t[0], createTask(t[0], t[1], t[2]));
+    tasks.set(t[0], createTask(t[0], t[1], t[2], t[3]));
   }
 }
 seed();
@@ -150,7 +153,9 @@ function conflictBody(task, changes, baseVersion, updatedBy) {
   return {
     error: 'VERSION_CONFLICT',
     message: `This task changed on the server (you edited v${baseVersion}, server is now v${task.version}). Nothing was overwritten.`,
-    base: base ? { version: baseVersion, title: base.title, description: base.description } : null,
+    base: base
+      ? { version: baseVersion, title: base.title, description: base.description, priority: base.priority }
+      : null,
     yours,
     theirs,
     conflictingFields,
@@ -180,14 +185,20 @@ app.put('/api/tasks/:id', (req, res) => {
   const task = tasks.get(req.params.id);
   if (!task) return res.status(404).json({ error: 'NOT_FOUND' });
 
-  const { title, description, baseVersion, updatedBy } = req.body || {};
+  const { title, description, priority, baseVersion, updatedBy } = req.body || {};
   if (typeof title !== 'string' || typeof description !== 'string') {
     return res
       .status(400)
       .json({ error: 'INVALID_BODY', message: 'title and description must be strings.' });
   }
+  if (!PRIORITIES.includes(priority)) {
+    return res.status(400).json({
+      error: 'INVALID_BODY',
+      message: `priority must be one of: ${PRIORITIES.join(', ')}.`,
+    });
+  }
 
-  const result = applyWrite(task, { title, description }, baseVersion, updatedBy);
+  const result = applyWrite(task, { title, description, priority }, baseVersion, updatedBy);
   if (!result.ok) return res.status(result.status).json(result.body);
   res.json(toWire(result.task));
 });
